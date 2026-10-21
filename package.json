@@ -8,8 +8,8 @@
         "postinstall": "npm run init:toml"
     },
     "devDependencies": {
-        "eslint": "^8.56.0",
-        "supertest": "^7.0.0",
-        "wrangler": "^3.22.0"
+        "eslint": "^8.57.1",
+        "supertest": "^7.3.1",
+        "wrangler": "^3.114.17"
     }
 }
