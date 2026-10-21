@@ -1,4 +1,4 @@
-/* global addEventListener LATER_URL BEARER_TOKEN MAX_COUNT PICK_RULE */
+/* global addEventListener LATER_URL BEARER_TOKEN MAX_COUNT PICK_RULE IS_DEBUG */
 
 addEventListener('fetch', (event) => {
     event.respondWith(
