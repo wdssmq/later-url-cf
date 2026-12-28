@@ -19,14 +19,14 @@ const jsonResponse = data => new Response(JSON.stringify(data), {
 })
 
 // 返回 RSS 格式的数据
-import genRSS from './feed'
+import genRSS from './func/feed'
 const rssResponse = data => new Response(genRSS(data), {
     headers: { 'Content-Type': 'text/xml; charset=utf-8' },
 })
 
 // 基础函数封装
 import { gob } from './gob'
-import Router from './router'
+import Router from './class/router'
 
 gob.init(
     // 绑定的 KV 空间
