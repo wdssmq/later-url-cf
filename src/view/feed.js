@@ -1,3 +1,5 @@
+import { getFeedData } from '../model/read'
+
 function genRSS(data) {
     // Build the XML string
     let rssFeed = `<?xml version="1.0" encoding="UTF-8" ?>
@@ -28,6 +30,10 @@ function genRSS(data) {
       </rss>`
 
     return rssFeed
+}
+
+export {
+    getFeedData as feedView,
 }
 
 export default genRSS
