@@ -1,4 +1,8 @@
 {
+    "name": "later-url",
+    "version": "1.0.0",
+    "description": "收集各种网址链接",
+    "private": true,
     "scripts": {
         "deploy": "wrangler deploy",
         "dev": "wrangler dev --port 8787",
