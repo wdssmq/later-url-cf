@@ -9,7 +9,7 @@
     "start": "npm run dev",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "init:toml": "cp wrangler.example.toml wrangler.toml",
+    "init:toml": "test -f wrangler.toml || cp wrangler.example.toml wrangler.toml",
     "postinstall": "npm run init:toml"
   },
   "devDependencies": {
