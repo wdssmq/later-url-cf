@@ -1,8 +1,10 @@
+.astro
 .dev.vars
 .history
 .stash
 .tmp
 .wrangler
+dist
 node_modules
 test/prod.http
 wrangler.toml

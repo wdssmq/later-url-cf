@@ -1,6 +1,6 @@
 name = "later-url"
 main = "src/index.js"
-compatibility_date = "2023-12-19"
+compatibility_date = "2024-09-23"
 
 # Variable bindings. These are arbitrary, plaintext strings (similar to environment variables)
 # Note: Use secrets to store sensitive data.
@@ -15,3 +15,7 @@ IS_DEBUG = false
 [[kv_namespaces]]
 binding = "LATER_URL"
 id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# Astro 静态构建产物，由同一 Worker 托管
+[assets]
+directory = "./dist"
