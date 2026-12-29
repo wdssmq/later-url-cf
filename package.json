@@ -1,19 +1,21 @@
 {
-    "name": "later-url",
-    "version": "1.0.0",
-    "description": "收集各种网址链接",
-    "private": true,
-    "scripts": {
-        "deploy": "wrangler deploy",
-        "dev": "wrangler dev --port 8787",
-        "start": "npm run dev",
-        "lint": "eslint . --ext .js,.ts,.mjs --fix --ignore-path .gitignore",
-        "init:toml": "cp wrangler.example.toml wrangler.toml",
-        "postinstall": "npm run init:toml"
-    },
-    "devDependencies": {
-        "eslint": "^8.57.1",
-        "supertest": "^7.3.1",
-        "wrangler": "^3.114.17"
-    }
+  "name": "later-url",
+  "version": "1.0.0",
+  "private": true,
+  "description": "收集各种网址链接",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --port 8787",
+    "start": "npm run dev",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "init:toml": "cp wrangler.example.toml wrangler.toml",
+    "postinstall": "npm run init:toml"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "eslint": "^9.39.4",
+    "supertest": "^7.3.1",
+    "wrangler": "^3.114.17"
+  }
 }
