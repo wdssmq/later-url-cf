@@ -1,0 +1,14 @@
+{
+  // 基于 https://github.com/antfu/vscode-file-nesting-config 按本仓库精简
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    ".env": "*.env, .env.*, .envrc, .dev.vars",
+    ".gitignore": ".gitattributes, .gitmodules, .gitmessage, .lfsconfig, .mailmap, .git-blame*",
+    "README*": "LICENSE*, CHANGELOG*, CONTRIBUTING*",
+    "package.json": ".editorconfig, .eslint*, .vscode*, eslint*, pnpm*, wrangler.*",
+    "dev.http": "prod.http",
+    "*.js": "$(capture).*.js, $(capture)_*.js, $(capture).d.ts, $(capture).d.ts.map, $(capture).js.map, $(capture).test.js",
+    "*.mjs": "$(capture).mjs.map, $(capture).*.mjs, $(capture)_*.mjs"
+  }
+}
