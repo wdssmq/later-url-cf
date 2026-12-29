@@ -1,6 +1,7 @@
 .dev.vars
 .history
 .stash
+.tmp
 .wrangler
 node_modules
 package-lock.json
