@@ -17,7 +17,7 @@ function getAllChunksNum(arr, perChunkNum = 4) {
 // 由键名获取数据源 url
 function getUrlByKey(key) {
     // 如果 key 格式为 bilibili_1234567890
-    if (key.match(/^bilibili_\d+$/)) {
+    if (/^bilibili_\d+$/.test(key)) {
         return `https://space.bilibili.com/${key.split('_')[1]}/video`
     }
 }
@@ -83,7 +83,8 @@ async function manageList() {
 async function getRndKeyInfo() {
     const kvInfo = await listKeyValue()
     const dbKeys = kvInfo.keys
-    if (dbKeys.length === 0) return { name: 'default', metadata: {} }
+    if (dbKeys.length === 0)
+        return { name: 'default', metadata: {} }
     gob.tmp.keys_num = dbKeys.length
     const randomIndex = Math.floor(Math.random() * dbKeys.length)
     return dbKeys[randomIndex]
@@ -127,15 +128,15 @@ async function getFeedData() {
 }
 
 export {
-    getDayStamp,
     getAllChunksNum,
-    getUrlByKey,
-    getItemDesc,
-    listKeyValue,
-    getKeyValue,
-    readDb,
-    manageList,
-    getRndKeyInfo,
-    lessDb,
+    getDayStamp,
     getFeedData,
+    getItemDesc,
+    getKeyValue,
+    getRndKeyInfo,
+    getUrlByKey,
+    lessDb,
+    listKeyValue,
+    manageList,
+    readDb,
 }

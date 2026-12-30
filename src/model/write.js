@@ -40,11 +40,13 @@ async function addItem({ oRlt, category, addInfo, getParams }) {
         oRlt.code = 401
         oRlt.msg = 'Unauthorized'
         oRlt.more = `Authorization error ${gob.reqToken}`
-    } else if (!hasItemInArrData(item, db)) {
+    }
+    else if (!hasItemInArrData(item, db)) {
         db.push(item)
         await setKeyValue(category, db, metadata)
         oRlt.more = `added ${item.url}, count: ${db.length}, category: ${category}`
-    } else {
+    }
+    else {
         oRlt.code = 400
         oRlt.msg = 'url already exists'
         oRlt.more = `${item.url} is exists, count: ${db.length}, category: ${category}`
@@ -68,10 +70,10 @@ async function delCategory(category) {
 }
 
 export {
+    addItem,
+    delCategory,
+    delKeyValue,
+    delUrl,
     hasItemInArrData,
     setKeyValue,
-    delKeyValue,
-    addItem,
-    delUrl,
-    delCategory,
 }

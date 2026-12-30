@@ -1,6 +1,6 @@
 import { gob } from '../gob'
 import { manageList } from '../model/read'
-import { delUrl, delCategory } from '../model/write'
+import { delCategory, delUrl } from '../model/write'
 
 // 管理端输出
 async function adminView({ oRlt, params, category, getParams, reqCookie }) {
@@ -37,7 +37,8 @@ async function adminView({ oRlt, params, category, getParams, reqCookie }) {
         if (params.act === 'del-cate') {
             await delCategory(category)
             oRlt.more = `delete category ${category}`
-        } else {
+        }
+        else {
             oRlt.code = 400
             oRlt.msg = 'Bad Request'
             oRlt.more = `category ${category} not exists or action ${params.act} error`

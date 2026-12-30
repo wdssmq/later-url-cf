@@ -1,5 +1,14 @@
 /* global addEventListener LATER_URL BEARER_TOKEN MAX_COUNT PICK_RULE IS_DEBUG */
 
+import Router from './class/router'
+
+// 基础函数封装
+import { gob } from './gob'
+import { addItem } from './model/write'
+import { adminView } from './view/admin'
+// 返回 RSS 格式的数据
+import genRSS, { feedView } from './view/feed'
+
 addEventListener('fetch', (event) => {
     event.respondWith(
         handleRequest(event.request).catch(
@@ -9,33 +18,28 @@ addEventListener('fetch', (event) => {
 })
 
 // 返回 JSON 格式的数据
-const jsonResponse = data => new Response(JSON.stringify(data), {
-    headers: {
-        'Content-Type': 'application/json',
-        'Set-Cookie': data.resCookie || '',
-    },
-    status: data.code || 200,
-    statusText: data.msg || 'success',
-})
-
-// 返回 RSS 格式的数据
-import genRSS, { feedView } from './view/feed'
-const rssResponse = data => new Response(genRSS(data), {
-    headers: { 'Content-Type': 'text/xml; charset=utf-8' },
-})
-
-// 基础函数封装
-import { gob } from './gob'
-import Router from './class/router'
-import { addItem } from './model/write'
-import { adminView } from './view/admin'
+function jsonResponse(data) {
+    return new Response(JSON.stringify(data), {
+        headers: {
+            'Content-Type': 'application/json',
+            'Set-Cookie': data.resCookie || '',
+        },
+        status: data.code || 200,
+        statusText: data.msg || 'success',
+    })
+}
+function rssResponse(data) {
+    return new Response(genRSS(data), {
+        headers: { 'Content-Type': 'text/xml; charset=utf-8' },
+    })
+}
 
 gob.init(
     // 绑定的 KV 空间
     LATER_URL,
     // 环境变量
     {
-        full_token: 'Bearer ' + BEARER_TOKEN,
+        full_token: `Bearer ${BEARER_TOKEN}`,
         max_count: MAX_COUNT || 137,
         pick_rule: {
             day_num: PICK_RULE.DAY_NUM,
@@ -84,7 +88,9 @@ async function handleRequest(request) {
     const { pathname, searchParams } = new URL(request.url)
 
     // 解析 POST 请求的数据
-    const reqData = request.method === 'POST' ? await request.json() : {}
+    const reqData = request.method === 'POST'
+        ? await request.json()
+        : {}
 
     // 获取 Cookie
     const reqCookie = request.headers.get('Cookie')
@@ -106,7 +112,6 @@ async function handleRequest(request) {
         oRlt.route = route
         oRlt.reqData = reqData
     }
-
 
     // 获取分类
     const category = getParams('category', 'default')
@@ -130,7 +135,13 @@ async function handleRequest(request) {
 
     // 管理记录
     if (type === 'admin') {
-        return jsonResponse(await adminView({ oRlt, params, category, getParams, reqCookie }))
+        return jsonResponse(await adminView({
+            oRlt,
+            params,
+            category,
+            getParams,
+            reqCookie,
+        }))
     }
 
     return jsonResponse(oRlt)

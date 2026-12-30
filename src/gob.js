@@ -36,7 +36,8 @@ const gob = {
 
     // 解析 cookie
     parseCookie(cookieStr, key) {
-        if (!cookieStr) return ''
+        if (!cookieStr)
+            return ''
         const cookieArr = cookieStr.split(';')
         for (const cookie of cookieArr) {
             const [cookieKey, cookieVal] = cookie.split('=')
