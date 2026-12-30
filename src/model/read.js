@@ -95,13 +95,6 @@ async function manageList() {
     const kvInfo = await listKeyValue()
     const dbKeys = kvInfo.keys.filter(key => isUserKey(key.name))
 
-    // 拼接操作选项
-    const _act = (keyInfo, act = 'del-cate') => {
-        if (act === 'del-cate') {
-            return `/admin/${keyInfo.name}/${act}`
-        }
-    }
-
     const dbList = []
     for (const key of dbKeys) {
         const db = await getKeyValue(key.name)
@@ -111,7 +104,6 @@ async function manageList() {
                 count: Array.isArray(db)
                     ? db.length
                     : 0,
-                act: _act(key),
             },
         ))
     }

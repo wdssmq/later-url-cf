@@ -1,9 +1,9 @@
+import { adminApiResponse } from './api/admin'
 import Router from './class/router'
 
 // 基础函数封装
 import { gob } from './gob'
 import { addItem } from './model/write'
-import { adminView } from './view/admin'
 // 返回 RSS 格式的数据
 import genRSS, { feedView } from './view/feed'
 
@@ -22,10 +22,8 @@ const routes = {
         type: 'list',
         category: 'default',
     },
-    '/admin/:category/:act': {
-        type: 'admin',
-        category: 'default',
-        act: 'null',
+    '/api/admin/*': {
+        type: 'api',
     },
 }
 
@@ -130,7 +128,7 @@ async function handleRequest(request, env) {
     // 获取路由信息
     const route = router.resolve(pathname)
     // return jsonResponse({ ...route  })
-    const { type, params } = route
+    const { type } = route
 
     const getParams = gob.getParams(reqData, searchParams, route)
 
@@ -152,20 +150,14 @@ async function handleRequest(request, env) {
         return writeResponse(data, err, msg)
     }
 
+    // 管理 API
+    if (type === 'api') {
+        return adminApiResponse({ pathname, method: request.method, reqData })
+    }
+
     // 查询记录并输出
     if (type === 'list') {
         return rssResponse(await feedView(category))
-    }
-
-    // 管理记录
-    if (type === 'admin') {
-        return jsonResponse(await adminView({
-            oRlt,
-            params,
-            category,
-            getParams,
-            reqCookie,
-        }))
     }
 
     return jsonResponse(oRlt)
