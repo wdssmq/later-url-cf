@@ -1,4 +1,5 @@
 import { gob } from '../gob'
+import { getFeedUrl } from './sites'
 
 // 时间戳秒数除转换成天数
 function getDayStamp(dayNum = 4, offset = 0) {
@@ -16,10 +17,7 @@ function getAllChunksNum(arr, perChunkNum = 4) {
 
 // 由键名获取数据源 url
 function getUrlByKey(key) {
-    // 如果 key 格式为 bilibili_1234567890
-    if (/^bilibili_\d+$/.test(key)) {
-        return `https://space.bilibili.com/${key.split('_')[1]}/video`
-    }
+    return getFeedUrl(key)
 }
 
 // 拼接 RSS Item Description
