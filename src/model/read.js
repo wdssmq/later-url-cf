@@ -147,6 +147,18 @@ function getPubDate(item) {
         : new Date().toUTCString()
 }
 
+// 解码 metadata 中的 author 名称，兼容明文旧值
+function parseAuthorName(author) {
+    if (!author)
+        return ''
+    try {
+        return decodeURIComponent(author)
+    }
+    catch {
+        return author
+    }
+}
+
 // 组装 RSS 输出所需的数据
 async function getFeedData(category = '') {
     let keyInfo
@@ -163,7 +175,7 @@ async function getFeedData(category = '') {
     const db = await readDb(keyName)
     const lessDbData = lessDb(db)
     const parsed = parseCategory(keyName)
-    const feedName = metadata.author || parsed?.uid || 'null'
+    const feedName = parseAuthorName(metadata.author) || parsed?.uid || 'null'
     const feedUrl = getUrlByKey(keyName)
     return {
         title: 'later-url',

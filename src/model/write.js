@@ -70,7 +70,9 @@ async function writeItem(data, last, site) {
         ? db
         : []
     list.unshift(site.buildItem(data))
-    await setKeyValue(key, list, { author: data.name })
+    await setKeyValue(key, list, {
+        author: encodeURIComponent(data.name),
+    })
     await setKeyValue(site.dedupKey, [data.url, ...last].slice(0, MAX_ITEMS))
     return list.length
 }
