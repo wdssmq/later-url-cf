@@ -108,7 +108,7 @@ async function handleRequest(request, env) {
 
     // 解析 POST 请求的数据
     let reqData = {}
-    if (request.method === 'POST') {
+    if (request.method === 'POST' || request.method === 'DELETE') {
         try {
             reqData = await request.json()
         }

@@ -202,6 +202,7 @@ export {
     lessDb,
     listKeyValue,
     manageList,
+    parseAuthorName,
     readDb,
     readDedup,
     readSiteCfg,

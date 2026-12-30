@@ -1,7 +1,7 @@
 import { gob } from '../gob'
-import { manageList, readDedup, readSiteCfg, readUser } from '../model/read'
+import { manageList, parseAuthorName, readDedup, readSiteCfg, readUser } from '../model/read'
 import { getSite, listSites } from '../model/sites'
-import { writeAuthors } from '../model/write'
+import { clearDedup, delCategory, delUrl, removeAuthor, writeAuthors } from '../model/write'
 
 // 管理 API 统一响应封装
 function apiResponse(data, code = 0, msg = '', cookie = '') {
@@ -32,6 +32,10 @@ async function getState() {
         fields: site.fields,
     }))
     const keys = await manageList()
+    for (const key of keys) {
+        if (key.metadata?.author)
+            key.metadata.author = parseAuthorName(key.metadata.author)
+    }
     const authors = []
     const stats = {}
     for (const site of listSites()) {
@@ -87,6 +91,15 @@ async function adminApiResponse({ pathname, method, reqData }) {
         return apiResponse(data, err, msg)
     }
 
+    if (section === 'authors' && method === 'DELETE') {
+        const site = getSite(parts[3])
+        const uid = parts[4] || ''
+        if (!site || !site.uidPattern.test(uid))
+            return apiResponse(null, 1, '站点或 uid 不合法')
+        const { err, msg, data } = await removeAuthor({ site: site.prefix, uid })
+        return apiResponse(data, err, msg)
+    }
+
     if (section === 'users' && method === 'GET') {
         const site = getSite(parts[3])
         const uid = parts[4] || ''
@@ -97,6 +110,31 @@ async function adminApiResponse({ pathname, method, reqData }) {
             uid,
             items: await readUser(site.prefix, uid),
         })
+    }
+
+    if (section === 'users' && method === 'DELETE') {
+        const site = getSite(parts[3])
+        const uid = parts[4] || ''
+        if (!site || !site.uidPattern.test(uid))
+            return apiResponse(null, 1, '站点或 uid 不合法')
+        return apiResponse({ ok: await delCategory(`${site.prefix}_${uid}`) })
+    }
+
+    if (section === 'urls' && method === 'DELETE') {
+        const site = getSite(parts[3])
+        const uid = parts[4] || ''
+        const url = String(reqData.url ?? '').trim()
+        if (!site || !site.uidPattern.test(uid) || !url)
+            return apiResponse(null, 1, '站点、uid 或 url 不合法')
+        return apiResponse({ ok: await delUrl(`${site.prefix}_${uid}`, url) })
+    }
+
+    if (section === 'dedup' && method === 'DELETE') {
+        const site = getSite(parts[3])
+        if (!site)
+            return apiResponse(null, 1, '站点未登记')
+        const { err, msg, data } = await clearDedup({ site: site.prefix })
+        return apiResponse(data, err, msg)
     }
 
     return apiResponse(null, 1, 'not found')

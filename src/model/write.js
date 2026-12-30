@@ -143,7 +143,7 @@ function resolveCategory(category) {
 }
 
 // 删除指定用户下某条 url，同时清理对应站点去重表
-async function delUrl(category, url, dbInfo = {}) {
+async function delUrl(category, url) {
     const resolved = resolveCategory(category)
     if (!resolved)
         return false
@@ -153,7 +153,8 @@ async function delUrl(category, url, dbInfo = {}) {
     const newDb = (Array.isArray(db)
         ? db
         : []).filter(item => item.url !== url)
-    await setKeyValue(key, newDb, dbInfo.metadata || {})
+    const { metadata = {} } = await gob.kvStore.getWithMetadata(key, { type: 'json' })
+    await setKeyValue(key, newDb, metadata)
     const last = await readDedup(site.prefix)
     await setKeyValue(site.dedupKey, last.filter(u => u !== url))
     return true
@@ -176,12 +177,46 @@ async function delCategory(category) {
     return true
 }
 
+// 从站点 author 名单中移除指定 uid
+async function removeAuthor(body = {}) {
+    const site = getSite(String(body.site || DEFAULT_SITE).trim())
+    const uid = String(body.uid ?? '').trim()
+    if (!site || !site.uidPattern.test(uid))
+        return { err: 1, msg: '站点或 uid 不合法', data: null }
+    const cfg = await readDb(site.cfgKey)
+    const list = Array.isArray(cfg)
+        ? cfg
+        : []
+    const remain = list.filter(item => String(item.uid) !== uid)
+    await setKeyValue(site.cfgKey, remain)
+    return {
+        err: 0,
+        msg: '',
+        data: { site: site.prefix, uid, count: remain.length },
+    }
+}
+
+// 清空站点去重表
+async function clearDedup(body = {}) {
+    const site = getSite(String(body.site || DEFAULT_SITE).trim())
+    if (!site)
+        return { err: 1, msg: '站点未登记', data: null }
+    await setKeyValue(site.dedupKey, [])
+    return {
+        err: 0,
+        msg: '',
+        data: { site: site.prefix, count: 0 },
+    }
+}
+
 export {
     addItem,
+    clearDedup,
     delCategory,
     delKeyValue,
     delUrl,
     hasItemInArrData,
+    removeAuthor,
     setKeyValue,
     writeAuthors,
 }
