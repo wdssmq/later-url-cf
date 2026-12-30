@@ -1,6 +1,7 @@
 import { gob } from '../gob'
 import { manageList, readDedup, readSiteCfg, readUser } from '../model/read'
 import { getSite, listSites } from '../model/sites'
+import { writeAuthors } from '../model/write'
 
 // 管理 API 统一响应封装
 function apiResponse(data, code = 0, msg = '', cookie = '') {
@@ -58,7 +59,7 @@ async function getState() {
     }
 }
 
-// 管理 API 分发：登录、退出、状态与单 author 详情
+// 管理 API 分发
 async function adminApiResponse({ pathname, method, reqData }) {
     const parts = pathname.split('/').filter(Boolean)
     const section = parts[2]
@@ -80,6 +81,11 @@ async function adminApiResponse({ pathname, method, reqData }) {
 
     if (section === 'state' && method === 'GET')
         return apiResponse(await getState())
+
+    if (section === 'authors' && method === 'POST') {
+        const { err, msg, data } = await writeAuthors(reqData)
+        return apiResponse(data, err, msg)
+    }
 
     if (section === 'users' && method === 'GET') {
         const site = getSite(parts[3])

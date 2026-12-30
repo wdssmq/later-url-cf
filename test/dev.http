@@ -1,3 +1,15 @@
+### /api/admin/authors 写入前置 author 名单（须先于 /add 执行）
+POST http://127.0.0.1:8787/api/admin/authors HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer token_value_here
+
+{
+    "site": "bilibili",
+    "authors": [
+        { "uid": "44744006", "name": "沉冰浮水" }
+    ]
+}
+
 ### /add 推送一条链接（仅 Authorization 头或 Auth_Token Cookie）
 POST http://127.0.0.1:8787/add HTTP/1.1
 Content-Type: application/json

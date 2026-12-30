@@ -75,6 +75,39 @@ async function writeItem(data, last, site) {
     return list.length
 }
 
+// 写入站点 author 名单
+async function writeAuthors(body = {}) {
+    const site = getSite(String(body.site || DEFAULT_SITE).trim())
+    if (!site)
+        return { err: 1, msg: '站点未登记', data: null }
+    if (!Array.isArray(body.authors))
+        return { err: 1, msg: 'authors 须为数组', data: null }
+    const authors = []
+    const uids = new Set()
+    for (const item of body.authors) {
+        const uid = String(item?.uid ?? '').trim()
+        const name = String(item?.name ?? '').trim()
+        if (!site.uidPattern.test(uid))
+            return { err: 1, msg: `uid 不合法：${uid}`, data: null }
+        if (!name)
+            return { err: 1, msg: `name 缺失：${uid}`, data: null }
+        if (uids.has(uid))
+            return { err: 1, msg: `uid 重复：${uid}`, data: null }
+        uids.add(uid)
+        authors.push({
+            ...item,
+            uid,
+            name,
+        })
+    }
+    await setKeyValue(site.cfgKey, authors)
+    return {
+        err: 0,
+        msg: '',
+        data: { site: site.prefix, count: authors.length },
+    }
+}
+
 // 添加一条记录
 async function addItem(body = {}) {
     const data = {
@@ -148,4 +181,5 @@ export {
     delUrl,
     hasItemInArrData,
     setKeyValue,
+    writeAuthors,
 }
