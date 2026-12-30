@@ -1,5 +1,3 @@
-/* global addEventListener LATER_URL BEARER_TOKEN MAX_COUNT PICK_RULE IS_DEBUG */
-
 import Router from './class/router'
 
 // 基础函数封装
@@ -9,13 +7,58 @@ import { adminView } from './view/admin'
 // 返回 RSS 格式的数据
 import genRSS, { feedView } from './view/feed'
 
-addEventListener('fetch', (event) => {
-    event.respondWith(
-        handleRequest(event.request).catch(
-            err => new Response(err.stack, { status: 500 }),
-        ),
+const routes = {
+    '/': {
+        type: 'index',
+    },
+    '/add/:category': {
+        type: 'add',
+        category: 'default',
+    },
+    '/about': {
+        type: 'about',
+    },
+    '/list/:category': {
+        type: 'list',
+        category: 'default',
+    },
+    '/admin/:category/:act': {
+        type: 'admin',
+        category: 'default',
+        act: 'null',
+    },
+}
+
+const router = new Router(routes)
+
+function initGob(env) {
+    gob.init(
+        // 绑定的 KV 空间
+        env.LATER_URL,
+        // 环境变量
+        {
+            full_token: `Bearer ${env.BEARER_TOKEN}`,
+            max_count: env.MAX_COUNT || 137,
+            pick_rule: {
+                day_num: env.PICK_RULE?.DAY_NUM ?? 4,
+                item_num: env.PICK_RULE?.ITEM_NUM ?? 4,
+            },
+            debug: env.IS_DEBUG || false,
+        },
+        routes,
     )
-})
+}
+
+export default {
+    async fetch(request, env) {
+        try {
+            return await handleRequest(request, env)
+        }
+        catch (err) {
+            return new Response(err.stack, { status: 500 })
+        }
+    },
+}
 
 // 返回 JSON 格式的数据
 function jsonResponse(data) {
@@ -34,47 +77,10 @@ function rssResponse(data) {
     })
 }
 
-gob.init(
-    // 绑定的 KV 空间
-    LATER_URL,
-    // 环境变量
-    {
-        full_token: `Bearer ${BEARER_TOKEN}`,
-        max_count: MAX_COUNT || 137,
-        pick_rule: {
-            day_num: PICK_RULE.DAY_NUM,
-            item_num: PICK_RULE.ITEM_NUM,
-        },
-        debug: IS_DEBUG || false,
-    },
-    // 路由配置
-    {
-        '/': {
-            type: 'index',
-        },
-        '/add/:category': {
-            type: 'add',
-            category: 'default',
-        },
-        '/about': {
-            type: 'about',
-        },
-        '/list/:category': {
-            type: 'list',
-            category: 'default',
-        },
-        '/admin/:category/:act': {
-            type: 'admin',
-            category: 'default',
-            act: 'null',
-        },
-    },
-)
-
-const router = new Router(gob.router)
-
 // 处理请求
-async function handleRequest(request) {
+async function handleRequest(request, env) {
+    initGob(env)
+
     const oRlt = {
         code: 200,
         msg: 'success',
