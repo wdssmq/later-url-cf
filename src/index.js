@@ -71,6 +71,21 @@ function jsonResponse(data) {
         statusText: data.msg || 'success',
     })
 }
+
+// 推送响应封装
+function writeResponse(data, code = 0, msg = '') {
+    return new Response(JSON.stringify({
+        data,
+        err: {
+            code,
+            msg,
+            timestamp: Math.floor(Date.now() / 1000),
+        },
+    }), {
+        headers: { 'Content-Type': 'application/json' },
+    })
+}
+
 function rssResponse(data) {
     return new Response(genRSS(data), {
         headers: { 'Content-Type': 'text/xml; charset=utf-8' },
@@ -94,14 +109,20 @@ async function handleRequest(request, env) {
     const { pathname, searchParams } = new URL(request.url)
 
     // 解析 POST 请求的数据
-    const reqData = request.method === 'POST'
-        ? await request.json()
-        : {}
+    let reqData = {}
+    if (request.method === 'POST') {
+        try {
+            reqData = await request.json()
+        }
+        catch {
+            reqData = {}
+        }
+    }
 
     // 获取 Cookie
     const reqCookie = request.headers.get('Cookie')
 
-    // 获取 Token
+    // 获取 Token（仅支持 Authorization 头与 Auth_Token Cookie）
     gob.reqToken = request.headers.get('Authorization') || gob.parseCookie(reqCookie, 'Auth_Token')
 
     /** ↑↑ 基础表求信息解析 ↑↑ */
@@ -123,15 +144,12 @@ async function handleRequest(request, env) {
     const category = getParams('category', 'default')
     // return jsonResponse({ category })
 
-    const addInfo = {
-        url: getParams('url', ''),
-        title: getParams('title', ''),
-        date: getParams('date', ''),
-    }
-
     // 添加一个新的记录
     if (type === 'add') {
-        return jsonResponse(await addItem({ oRlt, category, addInfo, getParams }))
+        if (!gob.isAuth(gob.reqToken))
+            return writeResponse(null, 9, 'token 无效')
+        const { err, msg, data } = await addItem(reqData)
+        return writeResponse(data, err, msg)
     }
 
     // 查询记录并输出
