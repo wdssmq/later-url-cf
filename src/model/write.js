@@ -1,6 +1,6 @@
 import { gob } from '../gob'
-import { readDb } from './read'
-import { DEFAULT_SITE, getSite } from './sites'
+import { readDb, readDedup } from './read'
+import { DEFAULT_SITE, getSite, parseCategory } from './sites'
 
 // 判断由对象组成的数组中是否存在符合条件的成员
 function hasItemInArrData(item, arr, key = 'url') {
@@ -98,18 +98,47 @@ async function addItem(body = {}) {
     }
 }
 
-// 删除指定分类下的某条 url
-async function delUrl(category, url, dbInfo) {
-    const db = await readDb(category)
-    const metadata = dbInfo.metadata
-    const newDb = db.filter(item => item.url !== url)
-    await setKeyValue(category, newDb, metadata)
-    return dbInfo
+// 解析分类并返回站点配置与 uid，不合法时返回空
+function resolveCategory(category) {
+    const parsed = parseCategory(category)
+    const site = parsed && getSite(parsed.site)
+    if (!site || !site.uidPattern.test(parsed.uid))
+        return null
+    return { site, uid: parsed.uid }
 }
 
-// 删除指定分类
+// 删除指定用户下某条 url，同时清理对应站点去重表
+async function delUrl(category, url, dbInfo = {}) {
+    const resolved = resolveCategory(category)
+    if (!resolved)
+        return false
+    const { site, uid } = resolved
+    const key = site.userKey(uid)
+    const db = await readDb(key)
+    const newDb = (Array.isArray(db)
+        ? db
+        : []).filter(item => item.url !== url)
+    await setKeyValue(key, newDb, dbInfo.metadata || {})
+    const last = await readDedup(site.prefix)
+    await setKeyValue(site.dedupKey, last.filter(u => u !== url))
+    return true
+}
+
+// 删除指定用户记录，并清理去重表中该用户的链接
 async function delCategory(category) {
-    return delKeyValue(category)
+    const resolved = resolveCategory(category)
+    if (!resolved)
+        return false
+    const { site, uid } = resolved
+    const key = site.userKey(uid)
+    const db = await readDb(key)
+    const urls = new Set((Array.isArray(db)
+        ? db
+        : []).map(item => item.url))
+    await delKeyValue(key)
+    const last = await readDedup(site.prefix)
+    await setKeyValue(site.dedupKey, last.filter(u => !urls.has(u)))
+    return true
 }
 
 export {

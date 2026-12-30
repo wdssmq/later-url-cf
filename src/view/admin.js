@@ -1,9 +1,10 @@
 import { gob } from '../gob'
-import { manageList } from '../model/read'
+import { isUserKey, manageList } from '../model/read'
 import { delCategory, delUrl } from '../model/write'
 
 // 管理端输出
-async function adminView({ oRlt, params, category, getParams, reqCookie }) {
+async function adminView(args) {
+    const { oRlt, params, getParams, reqCookie } = args
     if (!gob.isAuth(gob.reqToken)) {
         oRlt.code = 401
         oRlt.msg = 'Unauthorized'
@@ -15,34 +16,35 @@ async function adminView({ oRlt, params, category, getParams, reqCookie }) {
         return oRlt
     }
 
+    const target = params.category
     const allKeyInfo = await manageList()
     oRlt.data = allKeyInfo
     if (params.act !== 'null') {
-        // 判断 params.category 是否存在
-        const isExist = allKeyInfo.some(key => key.name === params.category)
-        if (!isExist) {
+        const keyInfo = allKeyInfo.find(item => item.name === target)
+        if (!isUserKey(target) || !keyInfo) {
             oRlt.code = 400
             oRlt.msg = 'Bad Request'
-            oRlt.more = `category ${category} not exists`
+            oRlt.more = `category ${target} not exists`
             return oRlt
         }
         // 删除指定 url
         if (params.act === 'del-url') {
             const url = getParams('url', '')
-            oRlt.data = await delUrl(category, url, allKeyInfo.find(item => item.name === category))
+            await delUrl(target, url, keyInfo)
             oRlt.more = `delete url ${url}`
-            return oRlt
         }
-
-        if (params.act === 'del-cate') {
-            await delCategory(category)
-            oRlt.more = `delete category ${category}`
+        // 删除指定分类
+        else if (params.act === 'del-cate') {
+            await delCategory(target)
+            oRlt.more = `delete category ${target}`
         }
         else {
             oRlt.code = 400
             oRlt.msg = 'Bad Request'
-            oRlt.more = `category ${category} not exists or action ${params.act} error`
+            oRlt.more = `action ${params.act} error`
+            return oRlt
         }
+        oRlt.data = await manageList()
     }
     return oRlt
 }
