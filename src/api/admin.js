@@ -1,7 +1,8 @@
 import { gob } from '../gob'
-import { manageList, parseAuthorName, readDedup, readSiteCfg, readUser } from '../model/read'
+import { getFeedData, manageList, parseAuthorName, readDedup, readSiteCfg, readUser } from '../model/read'
 import { getSite, listSites } from '../model/sites'
-import { clearDedup, delCategory, delUrl, removeAuthor, writeAuthors } from '../model/write'
+import { addItem, clearDedup, delCategory, delUrl, removeAuthor, writeAuthors } from '../model/write'
+import genRSS from '../view/feed'
 
 // 管理 API 统一响应封装
 function apiResponse(data, code = 0, msg = '', cookie = '') {
@@ -135,6 +136,28 @@ async function adminApiResponse({ pathname, method, reqData }) {
             return apiResponse(null, 1, '站点未登记')
         const { err, msg, data } = await clearDedup({ site: site.prefix })
         return apiResponse(data, err, msg)
+    }
+
+    if (section === 'debug' && parts[3] === 'push' && method === 'POST') {
+        const { err, msg, data } = await addItem(reqData)
+        return apiResponse(data, err, msg)
+    }
+
+    if (section === 'debug' && parts[3] === 'rss' && method === 'GET') {
+        const site = getSite(parts[4])
+        const uid = parts[5] || ''
+        let category = ''
+        if (parts[4] || uid) {
+            if (!site || !site.uidPattern.test(uid))
+                return apiResponse(null, 1, '站点或 uid 不合法')
+            category = `${site.prefix}_${uid}`
+        }
+        const feed = await getFeedData(category)
+        return apiResponse({
+            category,
+            feed,
+            xml: genRSS(feed),
+        })
     }
 
     return apiResponse(null, 1, 'not found')

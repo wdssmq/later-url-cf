@@ -10,6 +10,10 @@ Authorization: Bearer token_value_here
     ]
 }
 
+### /api/admin/authors/:site/:uid 从名单移除单个 author
+DELETE http://127.0.0.1:8787/api/admin/authors/bilibili/44744006 HTTP/1.1
+Authorization: Bearer token_value_here
+
 ### /add 推送一条链接（仅 Authorization 头或 Auth_Token Cookie）
 POST http://127.0.0.1:8787/add HTTP/1.1
 Content-Type: application/json
@@ -42,6 +46,42 @@ Authorization: Bearer token_value_here
 
 ### /api/admin/users/:site/:uid 单个 author 的链接数组
 GET http://127.0.0.1:8787/api/admin/users/bilibili/44744006 HTTP/1.1
+Authorization: Bearer token_value_here
+
+### /api/admin/users/:site/:uid 清空该 author 的链接与去重记录
+DELETE http://127.0.0.1:8787/api/admin/users/bilibili/44744006 HTTP/1.1
+Authorization: Bearer token_value_here
+
+### /api/admin/urls/:site/:uid 删除单条链接与去重记录
+DELETE http://127.0.0.1:8787/api/admin/urls/bilibili/44744006 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer token_value_here
+
+{
+    "url": "https://www.bilibili.com/video/BV1qe4y1d7ZM/"
+}
+
+### /api/admin/dedup/:site 清空站点去重表
+DELETE http://127.0.0.1:8787/api/admin/dedup/bilibili HTTP/1.1
+Authorization: Bearer token_value_here
+
+### /api/admin/debug/push 推送调试（管理鉴权下模拟 /add）
+POST http://127.0.0.1:8787/api/admin/debug/push HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer token_value_here
+
+{
+    "uid": "44744006",
+    "name": "沉冰浮水",
+    "url": "https://www.bilibili.com/video/BV1qe4y1d7ZM/",
+    "title": "示例视频标题",
+    "pubTime": "2026-12-29 12:00:00",
+    "pickTime": "2026-12-29 13:00:00",
+    "desc": "视频简介"
+}
+
+### /api/admin/debug/rss/:site/:uid RSS 预览（省略分类则随机选合法用户键）
+GET http://127.0.0.1:8787/api/admin/debug/rss/bilibili/44744006 HTTP/1.1
 Authorization: Bearer token_value_here
 
 ### /list/:category 分类 RSS
