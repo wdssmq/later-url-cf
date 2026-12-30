@@ -5,7 +5,8 @@ import { defineConfig } from 'astro/config'
 // https://astro.build/config
 export default defineConfig({
     root: 'ui',
-    outDir: '../dist',
+    srcDir: 'ui/src',
+    outDir: 'dist',
     integrations: [
         solid(),
     ],
