@@ -1,23 +1,36 @@
-### /add
+### /add 推送一条链接（仅 Authorization 头或 Auth_Token Cookie）
 POST http://127.0.0.1:8787/add HTTP/1.1
 Content-Type: application/json
 Authorization: Bearer token_value_here
 
 {
-    "url": "https://github.com/wdssmq/later-url-cf",
-    "title": "wdssmq/later-url-cf: 使用 Cloudflare Workers KV 存储服务收集网址并以 RSS 输出；",
-    "date": "2023-09-01"
+    "uid": "44744006",
+    "name": "沉冰浮水",
+    "url": "https://www.bilibili.com/video/BV1qe4y1d7ZM/",
+    "title": "示例视频标题",
+    "pubTime": "2026-12-29 12:00:00",
+    "pickTime": "2026-12-29 13:00:00",
+    "desc": "视频简介"
 }
 
-### /admin/:category/del-url
-POST http://127.0.0.1:8787/admin/default/del-url HTTP/1.1
+### /api/admin/login 登录并写入 HttpOnly Cookie
+POST http://127.0.0.1:8787/api/admin/login HTTP/1.1
 Content-Type: application/json
-Authorization: Bearer token_value_here
 
 {
-    "url": "https://github.com/wdssmq/later-url-cf"
+    "token": "token_value_here"
 }
 
-### /admin/:category/del-cate
-GET http://127.0.0.1:8787/admin/default/del-cate HTTP/1.1
+### /api/admin/login 退出登录
+DELETE http://127.0.0.1:8787/api/admin/login HTTP/1.1
+
+### /api/admin/state 站点清单、UP 名单、统计与配置
+GET http://127.0.0.1:8787/api/admin/state HTTP/1.1
 Authorization: Bearer token_value_here
+
+### /api/admin/users/:site/:uid 单个 UP 的链接数组
+GET http://127.0.0.1:8787/api/admin/users/bilibili/44744006 HTTP/1.1
+Authorization: Bearer token_value_here
+
+### /list/:category 分类 RSS
+GET http://127.0.0.1:8787/list/bilibili_44744006 HTTP/1.1
