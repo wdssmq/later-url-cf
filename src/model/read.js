@@ -62,12 +62,9 @@ async function readDedup(siteName) {
         : []
 }
 
-// 拼接 RSS Item Description
+// 拼接 RSS Item Description（由 genRSS 统一做 XML 转义）
 function getItemDesc(feedName, feedUrl, itemTitle) {
-    return `<![CDATA[
-            <p>${itemTitle} - ${feedName}</p>
-            <p><a href="${feedUrl}" title="${feedName}">${feedUrl}</a></p>
-        ]]>`
+    return `<p>${itemTitle} - ${feedName}</p><p><a href="${feedUrl}" title="${feedName}">${feedUrl}</a></p>`
 }
 
 // kvStore.list()
@@ -148,13 +145,33 @@ function lessDb(db) {
     return newDb
 }
 
+// 由条目 pubTime 生成 RSS 日期，缺失或非法时回退当前时间
+function getPubDate(item) {
+    const date = item.pubTime
+        ? new Date(`${String(item.pubTime).replace(' ', 'T')}+08:00`)
+        : new Date()
+    return Number.isFinite(date.getTime())
+        ? date.toUTCString()
+        : new Date().toUTCString()
+}
+
 // 组装 RSS 输出所需的数据
-async function getFeedData() {
-    const rndKeyInfo = await getRndKeyInfo()
-    const { name: keyName, metadata } = rndKeyInfo
+async function getFeedData(category = '') {
+    let keyInfo
+    if (isUserKey(category)) {
+        const kvInfo = await listKeyValue()
+        const dbKeys = kvInfo.keys.filter(key => isUserKey(key.name))
+        gob.tmp.keys_num = dbKeys.length
+        keyInfo = dbKeys.find(key => key.name === category) || { name: category, metadata: {} }
+    }
+    else {
+        keyInfo = await getRndKeyInfo()
+    }
+    const { name: keyName, metadata = {} } = keyInfo
     const db = await readDb(keyName)
     const lessDbData = lessDb(db)
-    const feedName = metadata.author || 'null'
+    const parsed = parseCategory(keyName)
+    const feedName = metadata.author || parsed?.uid || 'null'
     const feedUrl = getUrlByKey(keyName)
     return {
         title: 'later-url',
@@ -164,7 +181,7 @@ async function getFeedData() {
             title: `${feedName} - ${item.title}`,
             link: item.url,
             description: getItemDesc(feedName, feedUrl, item.title),
-            pubDate: new Date().toUTCString(),
+            pubDate: getPubDate(item),
         })),
     }
 }

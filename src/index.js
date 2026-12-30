@@ -154,7 +154,7 @@ async function handleRequest(request, env) {
 
     // 查询记录并输出
     if (type === 'list') {
-        return rssResponse(await feedView())
+        return rssResponse(await feedView(category))
     }
 
     // 管理记录
