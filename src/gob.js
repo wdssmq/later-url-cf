@@ -25,7 +25,7 @@ const gob = {
     // 从 reqData, searchParams 或 route.params 中获取参数
     getParams(reqData, searchParams, route) {
         return (key, def = '') => {
-            return reqData[key] || searchParams.get(key) || route.params[key] || def
+            return reqData[key] || searchParams.get(key) || route.params?.[key] || def
         }
     },
 

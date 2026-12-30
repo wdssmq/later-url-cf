@@ -22,7 +22,7 @@ const routes = {
         type: 'list',
         category: 'default',
     },
-    '/api/admin/*': {
+    '/api/admin/:action': {
         type: 'api',
     },
 }
