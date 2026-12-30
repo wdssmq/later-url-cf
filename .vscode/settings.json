@@ -6,7 +6,8 @@
     ".env": "*.env, .env.*, .envrc, .dev.vars",
     ".gitignore": ".gitattributes, .gitmodules, .gitmessage, .lfsconfig, .mailmap, .git-blame*",
     "README*": "LICENSE*, CHANGELOG*, CONTRIBUTING*",
-    "package.json": ".editorconfig, .eslint*, .vscode*, eslint*, pnpm*, wrangler.*",
+    "package.json": ".editorconfig, .eslint*, .vscode*, eslint*, pnpm*",
+    "wrangler.toml": "wrangler.*.toml",
     "dev.http": "prod.http",
     "*.js": "$(capture).*.js, $(capture)_*.js, $(capture).d.ts, $(capture).d.ts.map, $(capture).js.map, $(capture).test.js",
     "*.mjs": "$(capture).mjs.map, $(capture).*.mjs, $(capture)_*.mjs"
