@@ -22,7 +22,7 @@ function apiResponse(data, code = 0, msg = '', cookie = '') {
     })
 }
 
-// 汇总站点清单、UP 名单与统计信息
+// 汇总站点清单、author 名单与统计信息
 async function getState() {
     const sites = listSites().map(site => ({
         prefix: site.prefix,
@@ -31,14 +31,14 @@ async function getState() {
         fields: site.fields,
     }))
     const keys = await manageList()
-    const up = []
+    const authors = []
     const stats = {}
     for (const site of listSites()) {
         const cfg = await readSiteCfg(site.prefix)
         const dedup = await readDedup(site.prefix)
-        up.push(...cfg.map(item => ({ site: site.prefix, ...item })))
+        authors.push(...cfg.map(item => ({ site: site.prefix, ...item })))
         stats[site.prefix] = {
-            up: cfg.length,
+            authors: cfg.length,
             urls: keys
                 .filter(key => key.name.startsWith(`${site.prefix}_`))
                 .reduce((sum, key) => sum + key.count, 0),
@@ -47,7 +47,7 @@ async function getState() {
     }
     return {
         sites,
-        up,
+        authors,
         keys,
         stats,
         config: {
@@ -58,7 +58,7 @@ async function getState() {
     }
 }
 
-// 管理 API 分发：登录、退出、状态与单 UP 详情
+// 管理 API 分发：登录、退出、状态与单 author 详情
 async function adminApiResponse({ pathname, method, reqData }) {
     const parts = pathname.split('/').filter(Boolean)
     const section = parts[2]

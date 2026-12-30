@@ -29,7 +29,7 @@ function isUserKey(key) {
     return Boolean(site && site.uidPattern.test(parsed.uid))
 }
 
-// 按站点读取 UP 名单
+// 按站点读取 author 名单
 async function readSiteCfg(siteName) {
     const site = getSite(siteName)
     if (!site)
@@ -40,7 +40,7 @@ async function readSiteCfg(siteName) {
         : []
 }
 
-// 按站点读取单个 UP 的链接数组
+// 按站点读取单个 author 的链接数组
 async function readUser(siteName, uid) {
     const site = getSite(siteName)
     if (!site)

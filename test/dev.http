@@ -24,11 +24,11 @@ Content-Type: application/json
 ### /api/admin/login 退出登录
 DELETE http://127.0.0.1:8787/api/admin/login HTTP/1.1
 
-### /api/admin/state 站点清单、UP 名单、统计与配置
+### /api/admin/state 站点清单、author 名单、统计与配置
 GET http://127.0.0.1:8787/api/admin/state HTTP/1.1
 Authorization: Bearer token_value_here
 
-### /api/admin/users/:site/:uid 单个 UP 的链接数组
+### /api/admin/users/:site/:uid 单个 author 的链接数组
 GET http://127.0.0.1:8787/api/admin/users/bilibili/44744006 HTTP/1.1
 Authorization: Bearer token_value_here
 
