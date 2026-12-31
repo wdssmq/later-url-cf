@@ -9,7 +9,6 @@ export default function AdminApp() {
     const [loading, setLoading] = createSignal(false)
 
     async function refresh() {
-        setLoading(true)
         const res = await getState()
         setError('')
         if (res.err.code === 9)
@@ -18,19 +17,22 @@ export default function AdminApp() {
             setError(res.err.msg)
         else
             setState(res.data)
-        setLoading(false)
     }
     async function handleSubmit(event: SubmitEvent) {
         event.preventDefault()
         setLoading(true)
-        const res = await login(token().trim())
-        setLoading(false)
-        if (res.err.code) {
-            setError(res.err.msg)
-            return
+        try {
+            const res = await login(token().trim())
+            if (res.err.code) {
+                setError(res.err.msg)
+                return
+            }
+            setToken('')
+            await refresh()
         }
-        setToken('')
-        await refresh()
+        finally {
+            setLoading(false)
+        }
     }
     async function handleLogout() {
         await logout()

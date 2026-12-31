@@ -17,12 +17,24 @@ interface ApiResult<T> {
 
 // 管理 API 请求封装，依赖同源 HttpOnly Cookie 鉴权
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<ApiResult<T>> {
-    const res = await fetch(`/api/admin/${path}`, {
-        credentials: 'same-origin',
-        ...options,
-        headers: { 'Content-Type': 'application/json', ...options.headers },
-    })
-    return res.json()
+    try {
+        const res = await fetch(`/api/admin/${path}`, {
+            credentials: 'same-origin',
+            ...options,
+            headers: { 'Content-Type': 'application/json', ...options.headers },
+        })
+        return await res.json()
+    }
+    catch {
+        return {
+            data: null as T,
+            err: {
+                code: 1,
+                msg: '请求失败，请确认管理 API 与页面同源可用',
+                timestamp: Math.floor(Date.now() / 1000),
+            },
+        }
+    }
 }
 
 function login(token: string) {
