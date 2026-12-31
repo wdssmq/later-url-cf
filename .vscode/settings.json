@@ -11,5 +11,6 @@
     "dev.http": "prod.http",
     "*.js": "$(capture).*.js, $(capture)_*.js, $(capture).d.ts, $(capture).d.ts.map, $(capture).js.map, $(capture).test.js",
     "*.mjs": "$(capture).mjs.map, $(capture).*.mjs, $(capture)_*.mjs"
-  }
+  },
+  "css.lint.unknownAtRules": "ignore"
 }
