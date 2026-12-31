@@ -3,6 +3,9 @@
 
 .input:focus,
 .input:focus-within,
+.select:focus,
+.select:focus-within,
+.select:open,
 .btn:focus-visible,
 input:focus,
 textarea:focus,

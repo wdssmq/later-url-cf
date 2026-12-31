@@ -52,4 +52,9 @@ function getState() {
     return apiFetch<AdminState>('state')
 }
 
-export { apiFetch, getState, login, logout }
+// 跨站同名时以 站点 · 名称 (uid) 区分 author
+function authorLabel(site: string, name: string, uid: string) {
+    return `${site} · ${name || uid} (${uid})`
+}
+
+export { apiFetch, authorLabel, getState, login, logout }

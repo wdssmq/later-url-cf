@@ -1,28 +1,30 @@
 import type { AdminState } from '../lib/api'
 import { createSignal, For, Show } from 'solid-js'
-import { apiFetch } from '../lib/api'
+import { apiFetch, authorLabel } from '../lib/api'
 
 interface Props {
+    sites: AdminState['sites']
     authors: AdminState['authors']
     onChange: () => Promise<void>
 }
 
 export default function AuthorPanel(props: Props) {
-    const [site, setSite] = createSignal('bilibili')
-    const [editingUid, setEditingUid] = createSignal('')
+    const [site, setSite] = createSignal(props.sites[0]?.prefix || 'bilibili')
+    const [editing, setEditing] = createSignal<{ site: string, uid: string } | null>(null)
     const [uid, setUid] = createSignal('')
     const [name, setName] = createSignal('')
     const [message, setMessage] = createSignal('')
     const [saving, setSaving] = createSignal(false)
 
     function resetForm() {
-        setEditingUid('')
+        setEditing(null)
+        setSite(props.sites[0]?.prefix || 'bilibili')
         setUid('')
         setName('')
     }
 
     function startEdit(author: AdminState['authors'][number]) {
-        setEditingUid(author.uid)
+        setEditing({ site: author.site, uid: author.uid })
         setSite(author.site)
         setUid(author.uid)
         setName(author.name)
@@ -32,8 +34,9 @@ export default function AuthorPanel(props: Props) {
     async function handleSave(event: SubmitEvent) {
         event.preventDefault()
         setSaving(true)
+        const current = editing()
         const next = [
-            ...props.authors.filter(a => !(a.site === site() && a.uid === editingUid())),
+            ...props.authors.filter(a => !(a.site === current?.site && a.uid === current?.uid)),
             {
                 site: site(),
                 uid: uid().trim(),
@@ -63,7 +66,8 @@ export default function AuthorPanel(props: Props) {
             setMessage(res.err.msg)
             return
         }
-        if (editingUid() === author.uid)
+        const current = editing()
+        if (current?.site === author.site && current.uid === author.uid)
             resetForm()
         await props.onChange()
     }
@@ -78,7 +82,11 @@ export default function AuthorPanel(props: Props) {
                 <form class="flex flex-wrap items-end gap-2" onSubmit={handleSave}>
                     <label class="form-control w-32">
                         <span class="label-text">站点</span>
-                        <input name="site" class="input input-bordered input-sm" value={site()} onInput={e => setSite(e.currentTarget.value)} />
+                        <select name="site" class="select select-bordered select-sm" value={site()} onChange={e => setSite(e.currentTarget.value)}>
+                            <For each={props.sites}>
+                                {item => <option value={item.prefix}>{item.prefix}</option>}
+                            </For>
+                        </select>
                     </label>
                     <label class="form-control w-40">
                         <span class="label-text">uid</span>
@@ -89,11 +97,11 @@ export default function AuthorPanel(props: Props) {
                         <input name="name" class="input input-bordered input-sm" value={name()} onInput={e => setName(e.currentTarget.value)} />
                     </label>
                     <button class="btn btn-primary btn-sm ml-auto" disabled={saving()}>
-                        {editingUid()
+                        {editing()
                             ? '保存'
                             : '添加'}
                     </button>
-                    <Show when={editingUid()}>
+                    <Show when={editing()}>
                         <button class="btn btn-ghost btn-sm" onClick={resetForm}>取消</button>
                     </Show>
                 </form>
@@ -101,9 +109,7 @@ export default function AuthorPanel(props: Props) {
                     <table class="table table-sm">
                         <thead>
                             <tr>
-                                <th>站点</th>
-                                <th>uid</th>
-                                <th>名称</th>
+                                <th>author</th>
                                 <th>操作</th>
                             </tr>
                         </thead>
@@ -111,9 +117,7 @@ export default function AuthorPanel(props: Props) {
                             <For each={props.authors}>
                                 {author => (
                                     <tr>
-                                        <td>{author.site}</td>
-                                        <td>{author.uid}</td>
-                                        <td>{author.name}</td>
+                                        <td>{authorLabel(author.site, author.name, author.uid)}</td>
                                         <td class="space-x-2">
                                             <button class="btn btn-ghost btn-xs" onClick={() => startEdit(author)}>编辑</button>
                                             <button class="btn btn-error btn-xs" onClick={() => handleRemove(author)}>删除</button>
