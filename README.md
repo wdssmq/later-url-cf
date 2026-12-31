@@ -19,8 +19,8 @@ wdssmq/userscript - 各种「GM\_脚本」：
 ### 克隆项目并安装依赖
 
 ```bash
-git clone git@github.com:wdssmq/later-url.git later-url
-cd later-url
+git clone git@github.com:wdssmq/later-url.git later-url-cf
+cd later-url-cf
 pnpm install
 
 ```
