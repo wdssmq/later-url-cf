@@ -91,6 +91,14 @@ pnpm deploy
 
 ```
 
+## 管理界面
+
+管理界面使用 Astro + Solid + Tailwind v4 + daisyUI 5 构建，静态产物输出到 `dist/`，由同一 Worker 通过 `wrangler.toml` 的 `[assets]` 托管在根路径 `/`。
+
+- 本地联调：先运行 `pnpm dev` 启动 Worker（8787），再运行 `pnpm dev:ui` 启动 Astro 开发服务器；`/api`、`/add`、`/list` 会代理到 `http://127.0.0.1:8787`。
+- 构建与发布：`pnpm deploy` 先执行 `pnpm build`，再执行 `wrangler deploy`。
+
+
 ## 文档链接
 
 Get started · Cloudflare Workers KV：
