@@ -3,9 +3,9 @@
 
 ## 使用「GM_脚本」收集网址
 
-wdssmq/userscript - 各种「GM\_脚本」：
+通过脚本接口向服务端写入网址：
 
-[https://userscript.canihave.xyz/](https://userscript.canihave.xyz/ "wdssmq/userscript - 各种「GM\_脚本」")
+[https://github.com/wdssmq/userscript/tree/main/packages/later-url#readme](https://github.com/wdssmq/userscript/tree/main/packages/later-url#readme "userscript/packages/later-url")
 
 ## 使用 Wrangler CLI 开发
 
