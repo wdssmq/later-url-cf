@@ -2,6 +2,7 @@ import type { AdminState } from '../lib/api'
 import { createSignal, For, Show } from 'solid-js'
 import { getState, login, logout } from '../lib/api'
 import AuthorPanel from './AuthorPanel'
+import ToolPanel from './ToolPanel'
 import UrlPanel from './UrlPanel'
 
 export default function AdminApp() {
@@ -79,6 +80,7 @@ export default function AdminApp() {
                         </section>
                         <AuthorPanel sites={current().sites} authors={current().authors} onChange={refresh} />
                         <UrlPanel keys={current().keys} onChange={refresh} />
+                        <ToolPanel keys={current().keys} />
                     </>
                 )}
             </Show>
