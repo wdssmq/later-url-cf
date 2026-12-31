@@ -1,0 +1,43 @@
+export interface AdminState {
+    sites: { prefix: string, cfgKey: string, dedupKey: string, fields: string[] }[]
+    authors: { site: string, uid: string, name: string }[]
+    keys: { name: string, metadata?: { author?: string }, count: number }[]
+    stats: Record<string, { authors: number, urls: number, dedup: number }>
+    config: {
+        max_count: number
+        pick_rule: { day_num: number, item_num: number }
+        debug: boolean
+    }
+}
+
+interface ApiResult<T> {
+    data: T
+    err: { code: number, msg: string, timestamp: number }
+}
+
+// 管理 API 请求封装，依赖同源 HttpOnly Cookie 鉴权
+async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<ApiResult<T>> {
+    const res = await fetch(`/api/admin/${path}`, {
+        credentials: 'same-origin',
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...options.headers },
+    })
+    return res.json()
+}
+
+function login(token: string) {
+    return apiFetch<{ ok: boolean }>('login', {
+        method: 'POST',
+        body: JSON.stringify({ token }),
+    })
+}
+
+function logout() {
+    return apiFetch<{ ok: boolean }>('login', { method: 'DELETE' })
+}
+
+function getState() {
+    return apiFetch<AdminState>('state')
+}
+
+export { apiFetch, getState, login, logout }
