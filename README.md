@@ -79,7 +79,7 @@ wrangler secret list
 
 ```bash
 # 调试运行
-npm run dev
+pnpm dev
 
 # │ [b] open a browser, [d] open Devtools, [l] turn on local mode, [c] clear console, [x] to exit
 
@@ -87,7 +87,7 @@ npm run dev
 
 ```bash
 # 发布
-npm run deploy
+pnpm deploy
 
 ```
 
