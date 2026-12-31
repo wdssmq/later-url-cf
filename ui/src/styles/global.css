@@ -1,2 +1,11 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+.input:focus,
+.input:focus-within,
+.btn:focus-visible,
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+}

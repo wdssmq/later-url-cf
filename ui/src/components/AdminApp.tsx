@@ -1,6 +1,7 @@
 import type { AdminState } from '../lib/api'
 import { createSignal, For, Show } from 'solid-js'
 import { getState, login, logout } from '../lib/api'
+import AuthorPanel from './AuthorPanel'
 
 export default function AdminApp() {
     const [token, setToken] = createSignal('')
@@ -44,7 +45,7 @@ export default function AdminApp() {
         <form class="card bg-base-100 shadow-sm" onSubmit={handleSubmit}>
             <div class="card-body gap-4">
                 <h2 class="card-title">登录</h2>
-                <input class="input input-bordered w-full" type="password" placeholder="Bearer Token" value={token()} onInput={e => setToken(e.currentTarget.value)} />
+                <input name="token" class="input input-bordered w-full" type="password" placeholder="Bearer Token" value={token()} onInput={e => setToken(e.currentTarget.value)} />
                 <button class="btn btn-primary" disabled={loading()}>登录</button>
             </div>
         </form>
@@ -55,7 +56,7 @@ export default function AdminApp() {
             <header class="flex items-center justify-between">
                 <h1 class="text-2xl font-bold">later-url 管理</h1>
                 <Show when={state()}>
-                    <button class="btn btn-sm btn-outline" onClick={handleLogout}>退出登录</button>
+                    <button class="btn btn-sm" onClick={handleLogout}>退出登录</button>
                 </Show>
             </header>
             <Show when={error()}>
@@ -75,16 +76,7 @@ export default function AdminApp() {
                                 )}
                             </For>
                         </section>
-                        <section class="card bg-base-100 shadow-sm">
-                            <div class="card-body">
-                                <h2 class="card-title">author 名单</h2>
-                                <div class="flex flex-wrap gap-2">
-                                    <For each={current().authors}>
-                                        {author => <span class="badge badge-outline">{`${author.name} (${author.site}_${author.uid})`}</span>}
-                                    </For>
-                                </div>
-                            </div>
-                        </section>
+                        <AuthorPanel authors={current().authors} onChange={refresh} />
                     </>
                 )}
             </Show>
